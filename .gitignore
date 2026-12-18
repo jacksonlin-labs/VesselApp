@@ -1,0 +1,29 @@
+# Gradle / Android Studio
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing material never enters the repository (docs/04 §4)
+*.jks
+*.keystore
+keystore.properties
+
+# Corpus APKs live in private storage, never in this repository (docs/11 §2 D4)
+*.apk
+*.aab
+
+# OS
+.DS_Store
+Thumbs.db
+.delegate/
+__pycache__/
+
+# The release keystore lives only in the maintainers' private repository, under signing/ (docs/04 §4);
+# its passwords never enter any repository.
+!signing/vessel-release.p12

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+
+  Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+
+  A split-APK guest used only as a Vessel test fixture (P1.5 carry-over): the base module plus an
+  install-time dynamic feature, built into an App Bundle and split into APKs by bundletool, so the
+  code the base calls lives only in a feature split and the French strings only in a config split.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/split_label">
+        <activity
+            android:name=".SplitMainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

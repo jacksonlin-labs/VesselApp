@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+
+  Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The clone picker lists apps that have a launcher entry (package visibility, Android 11+). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <!-- BinderProvider merged from vessel-core; stub pools from vessel-client. -->
+    <application
+        android:name=".VesselApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="Vessel"
+        android:theme="@style/Theme.Vessel">
+
+        <!-- The launcher: install (APK file / clone installed), review, launch, remove (docs/01 §6). -->
+        <activity
+            android:name=".LibraryActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ShortcutActivity" android:exported="true" />
+
+        <!-- Capability details for one APK (docs/01 §6, docs/04 §2). -->
+        <activity
+            android:name=".CapabilityActivity"
+            android:exported="false" />
+
+        <!-- Network isolation's relay (docs/10 §12.5): its own process, started and stopped by :core. -->
+        <service
+            android:name=".NetRelayService"
+            android:process=":net"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Carries the network traffic of apps the user runs inside Vessel to the network exit the user chose" />
+        </service>
+
+        <!-- Shown instead of the system VPN consent screen when an app inside Vessel asks for a VPN (docs/10 §12.6). -->
+        <activity
+            android:name=".NetworkNoticeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+    </application>
+
+</manifest>

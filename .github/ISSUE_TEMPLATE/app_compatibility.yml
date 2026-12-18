@@ -1,0 +1,74 @@
+# Copyright 2026 The Vessel Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+name: An app does not work inside Vessel / 应用在 Vessel 中无法正常使用
+description: A specific app fails to add, open or work inside a Vessel instance. 某个应用无法添加、打开或在副本中正常使用。
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before reporting, check **Settings → Known limitations**: apps that need all-files access, the default SMS role, Google Play services sign-in or integrity checks, isolated processes (some browser engines), widgets or input methods are limited by design. Apps that refuse to run in a virtual space (banking, anti-cheat) are not supported, and Vessel will not hide from them.
+        报告前请先查看“设置 → 已知限制”：需要所有文件访问、默认短信应用、Google Play 服务登录或完整性检查、隔离进程（部分浏览器内核）、桌面小部件或输入法的应用按设计受限。拒绝在虚拟空间运行的应用（银行、反作弊）不受支持，Vessel 也不会对其隐藏。
+        See [status and compatibility](/jacksonlin-labs/VesselApp/blob/main/docs/11-status-and-compatibility.md) for the measured compatibility matrix and known limitations. 兼容性矩阵与已知限制见[现状与兼容性](/jacksonlin-labs/VesselApp/blob/main/docs/11-status-and-compatibility.zh.md)。
+        Do not attach the app's APK if you are not allowed to redistribute it; name its source and version instead. 若无权分发该应用，请不要附加 APK，写明来源与版本即可。
+  - type: input
+    id: app
+    attributes:
+      label: App, version and source / 应用、版本与来源
+      placeholder: "AnkiDroid 2.x from F-Droid"
+    validations:
+      required: true
+  - type: input
+    id: vessel
+    attributes:
+      label: Vessel version / Vessel 版本
+      placeholder: "0.3.0 (300)"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version / 设备与系统
+      placeholder: "Pixel 7, Android 17 (API 37)"
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where it fails / 失败环节
+      options:
+        - Adding (check result or install) / 添加（检查结论或安装）
+        - Opening (blank screen, closes, timeout) / 打开（空白、退出、超时）
+        - A feature inside the app / 应用内的某项功能
+        - After ending the run, an update or a restart / 结束运行、更新或重启之后
+        - Notifications / 通知
+    validations:
+      required: true
+  - type: textarea
+    id: verdict
+    attributes:
+      label: Compatibility verdict shown by Vessel / Vessel 显示的兼容结论
+      description: The text on the add/check screen or the instance's compatibility page. 添加检查页或副本兼容页上的文字。
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and what happened / 操作步骤与实际表现
+    validations:
+      required: true
+  - type: dropdown
+    id: native
+    attributes:
+      label: Does the app work when installed normally on the same phone? / 同一手机上正常安装时是否可用？
+      options:
+        - "Yes / 可用"
+        - "No / 不可用"
+        - "Not tried / 未尝试"
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics or screenshots / 诊断文件或截图
+      description: Optional. Manage → Diagnostics → Save. 可选：管理 → 诊断 → 保存。

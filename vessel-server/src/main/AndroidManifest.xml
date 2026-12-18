@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+
+  Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+
+  The broadcast router's manifest receiver (docs/02 §5): the system broadcasts the platform delivers
+  to an app that is not running. It lives in :core, so it starts the server, which forwards each to
+  the guests whose own manifests declare it (BroadcastRouter).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Held for the guests that request it; a guest that does not is not sent BOOT_COMPLETED. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application>
+        <receiver
+            android:name=".HostBroadcastReceiver"
+            android:process=":core"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

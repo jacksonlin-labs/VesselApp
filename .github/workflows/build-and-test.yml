@@ -1,0 +1,54 @@
+# Copyright 2026 The Vessel Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+name: build-and-test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  foundations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      # The action's default package list still names the removed 'tools' package, so sdkmanager
+      # failed before anything was built (run 39822264414). Only platform-tools here; the pinned
+      # platform, NDK and CMake are installed next.
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install the pinned Android platform
+        run: sdkmanager 'platforms;android-37.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Unit tests, source gates and debug build
+        run: bash gradlew testDebugUnitTest verifyReflectionContainment verifyProvenance :vessel-app:assembleDebug --console=plain
+      # The instrumented suite needs a device and runs outside CI (docs/05 §8), but its
+      # sources and test fixtures must at least keep compiling against the product code.
+      - name: Instrumented test APK and isolated validation build
+        run: bash gradlew -Pvessel.isolatedDebug :vessel-app:assembleDebug :vessel-app:assembleDebugAndroidTest --console=plain
+      - name: Keep test and source-gate reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: foundation-reports
+          path: |
+            **/build/test-results/testDebugUnitTest/
+            **/build/reports/tests/testDebugUnitTest/
+            **/build/reports/reflection-containment.txt
+            **/build/reports/provenance.txt

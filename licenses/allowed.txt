@@ -1,0 +1,12 @@
+# SPDX identifiers a runtime dependency may carry (docs/04 §3.2). The NOTICE task fails
+# the build for any dependency whose license is not listed here.
+#
+# Not listed on purpose:
+#   LGPL-3.0-only  LSPlant is allowed only as a separately linked, relinkable .so with its
+#                  notice (docs/04 §3.2). Adding it is a reviewed change, not a list edit.
+#   GPL-*          VirtualApp lineage; avoided entirely.
+#   Anti-996       Pine / SandHook; not OSI-approved.
+Apache-2.0
+MIT
+BSD-2-Clause
+BSD-3-Clause

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+
+  Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+-->
+<resources>
+    <!-- Referenced from the manifest, as real apps do (Nextcloud), so ProviderInstallTest covers
+         provider authorities that are string resources rather than literals. -->
+    <string name="guest_provider_authority" translatable="false">io.github.jacksonlin_labs.vessel.testguest.guestprovider</string>
+</resources>

@@ -1,0 +1,1 @@
+The build generates a disposable signing key under build/fixtures for wrong-signer update rejection. Alias: `test-only`; store/key password: `android`. No signing key is committed. Never use the generated key to sign a distribution.

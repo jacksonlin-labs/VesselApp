@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+
+  Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+
+  The system space (docs/09 §4.2). The same components are merged into the one Vessel APK on both
+  sides; which side a component works on is decided at runtime (RuntimeMode). No permission is added.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The space side reports whether Play and Play services are present and enabled in it. -->
+    <queries>
+        <package android:name="com.android.vending" />
+        <package android:name="com.google.android.gms" />
+    </queries>
+
+    <application>
+
+        <!-- Space side: the work profile's admin. Its policy file requests nothing. -->
+        <receiver
+            android:name=".SpaceAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/space_device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Android 12+ setup obligations: asked for the mode on the personal side, for compliance in the new profile. -->
+        <activity
+            android:name=".GetProvisioningModeActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.app.action.GET_PROVISIONING_MODE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".AdminPolicyComplianceActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.app.action.ADMIN_POLICY_COMPLIANCE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Personal side: starts the system's work-profile setup. -->
+        <activity
+            android:name=".SpaceSetupActivity"
+            android:exported="false" />
+
+        <!--
+          Space side: the relay's entry (docs/09 §6.1). Disabled until the space side enables it in
+          its own profile, so on the personal side the action resolves only to the system's
+          cross-profile forwarder, never to this app's personal copy. The action carries the
+          applicationId, so a validation build never answers the regular build's requests.
+        -->
+        <activity
+            android:name=".SpaceRelayActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="${applicationId}.action.SPACE_RELAY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".SpaceAccountActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <service
+            android:name=".SpaceService"
+            android:exported="false" />
+
+        <!-- Space side only (checked at runtime): re-asserts the relay after Vessel updates. -->
+        <receiver
+            android:name=".SpaceUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

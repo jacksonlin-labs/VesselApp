@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+
+  Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+
+  Deliberately empty (docs/09 §4.2, §11): from API 34 Vessel requests no device-admin policy (no camera
+  ban, no password rules, no wipe policy). What it can do in the space comes from owning that profile,
+  and this file stays empty as a checkable promise to the user. Before API 34 see ../xml/.
+-->
+<device-admin>
+    <uses-policies />
+</device-admin>

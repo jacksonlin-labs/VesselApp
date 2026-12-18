@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+
+  Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+
+  A minimal guest app used only as a Vessel test fixture. It is parsed and
+  launched by Vessel, never installed by the real system during the test, so the manifest only
+  needs to be a valid, parseable APK with one launchable Activity.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <queries><package android:name="io.github.jacksonlin_labs.vessel.validation" /></queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="Vessel Test Guest">
+        <activity
+            android:name=".GuestMainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Components in their own processes (multi-process guests, docs/01 §2). -->
+        <service
+            android:name=".GuestRemoteService"
+            android:process=":remote"
+            android:exported="false" />
+        <!-- Isolated-service instances (docs/10 §6). -->
+        <service
+            android:name=".GuestIsolatedService"
+            android:process=":iso"
+            android:isolatedProcess="true"
+            android:exported="false" />
+        <activity
+            android:name=".GuestRemoteActivity"
+            android:process=":remote2"
+            android:exported="false" />
+        <service
+            android:name=".GuestService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <receiver
+            android:name=".GuestReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.github.jacksonlin_labs.vessel.testguest.PING" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".GuestSystemReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <provider android:name=".ImportSourceProvider" android:authorities="${applicationId}.importsource" android:exported="false" android:grantUriPermissions="true" />
+        <provider
+            android:name=".GuestProvider"
+            android:authorities="@string/guest_provider_authority"
+            android:exported="false" />
+    </application>
+
+</manifest>

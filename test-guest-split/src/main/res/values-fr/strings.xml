@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+
+  Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+
+  A non-default locale, so bundletool emits a language config split (base-fr.apk).
+-->
+<resources>
+    <string name="split_label">Invité Vessel scindé</string>
+    <string name="feature_title">Fonction scindée</string>
+</resources>

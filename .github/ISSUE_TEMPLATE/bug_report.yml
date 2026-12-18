@@ -1,0 +1,67 @@
+# Copyright 2026 The Vessel Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+name: Problem in Vessel / Vessel 自身的问题
+description: Vessel's own screens, adding or updating apps, instances, notifications, diagnostics. 应用库、添加／更新、副本、通知、诊断等 Vessel 自身功能。
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        See [status and compatibility](/jacksonlin-labs/VesselApp/blob/main/docs/11-status-and-compatibility.md) for known limitations. 已知限制见[现状与兼容性](/jacksonlin-labs/VesselApp/blob/main/docs/11-status-and-compatibility.zh.md)。
+        Do not paste passwords, account names, tokens or private file contents. A diagnostics file saved from **Settings → Diagnostics** contains only Vessel's own records (no app data); check it before attaching.
+        请不要粘贴密码、账号、令牌或私人文件内容。在“管理 → 诊断”保存的诊断文件只含 Vessel 自身记录（不含应用数据），附加前请先查看。
+  - type: input
+    id: version
+    attributes:
+      label: Vessel version / 版本
+      description: Settings → About. 设置 → 关于。
+      placeholder: "0.3.0 (300)"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version / 设备与系统
+      placeholder: "Pixel 7, Android 17 (API 37)"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps / 操作步骤
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened / 预期与实际
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often / 出现频率
+      options:
+        - Every time / 每次
+        - Sometimes / 偶尔
+        - Once / 只出现一次
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics or screenshots / 诊断文件或截图
+      description: Optional. Attach the saved diagnostics file or screenshots. 可选。
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope / 范围确认
+      options:
+        - label: This is not a request to bypass another app's detection, integrity or anti-cheat checks (Vessel does not do that). 这不是要求绕过其他应用的检测、完整性或反作弊（Vessel 不提供）。
+          required: true

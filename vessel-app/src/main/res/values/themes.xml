@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+
+  Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+-->
+<resources>
+    <!-- Follows the system light/dark setting. No action bar: the screens draw their own title and
+         apply the system-bar insets themselves (edge-to-edge is enforced when targeting API 35+). -->
+    <style name="Theme.Vessel" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

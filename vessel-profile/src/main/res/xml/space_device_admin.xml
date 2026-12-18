@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+
+  Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+
+  API 31-33 only (xml-v34 holds the empty policy list, docs/09 §4.2, §11). Before API 34 a profile
+  owner may not call wipeData() without declaring the wipe-data policy ("No active admin ... does not
+  hold MASTER_CLEAR permission", S08W emulator matrix), and "Delete space" is that call. Called from a
+  work profile it removes the work profile only, never the device. The platform reads this list when the
+  space is created, so a space made by an earlier build keeps the old list.
+-->
+<device-admin>
+    <uses-policies>
+        <wipe-data />
+    </uses-policies>
+</device-admin>

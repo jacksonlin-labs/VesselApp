@@ -1,0 +1,10 @@
+# License registry for every external runtime dependency of the host APK.
+# Four TAB-separated fields: group:module (module may be *), SPDX license, URL, copyright.
+# The NOTICE task fails if a resolved dependency matches no row. See CONTRIBUTING.md.
+org.jetbrains.kotlin:*	Apache-2.0	https://github.com/JetBrains/kotlin	Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+org.jetbrains:annotations	Apache-2.0	https://github.com/JetBrains/java-annotations	Copyright 2000-2026 JetBrains s.r.o.
+org.lsposed.hiddenapibypass:hiddenapibypass	Apache-2.0	https://github.com/LSPosed/AndroidHiddenApiBypass	Copyright 2021-2026 LSPosed Developers
+io.github.reandroid:ARSCLib	Apache-2.0	https://github.com/REAndroid/ARSCLib	Copyright 2022-2026 REAndroid
+com.bytedance:bytehook	MIT	https://github.com/bytedance/bhook	Copyright (c) 2020-2026 ByteDance, Inc.
+com.bytedance.android:shadowhook	MIT	https://github.com/bytedance/android-inline-hook	Copyright (c) 2021-2026 ByteDance Inc.
+com.android.tools.build:apksig	Apache-2.0	https://android.googlesource.com/platform/tools/apksig/	Copyright The Android Open Source Project

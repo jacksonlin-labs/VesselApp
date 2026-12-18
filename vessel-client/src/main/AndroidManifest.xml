@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+
+  Provenance: independently authored for Vessel (clean-room). See PROVENANCE.md.
+
+  The stub Activity pool (docs/02 §3). Each guest process slot :pN has an opaque and a
+  translucent stub Activity; a guest launch is rewritten onto one of these. The wide
+  configChanges mask keeps a guest's own configuration changes from restarting the stub.
+  This grid declares slots 0-7 (StubActivityPolicy.DECLARED_STUB_PROCESSES); expand both
+  together. android:exported="false" — private to the host UID.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The host holds the foreground-service permissions it offers guests (docs/02 §5, §8). The
+         host declares the union; a guest FGS type the host did not declare is unavailable. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- The freezer anchor's own FGS type (docs/01 §8, P2.3). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Part of the permission union the host holds on behalf of guests (docs/02 §8): a guest's
+         checkSelfPermission sees these as granted because it runs under the host UID. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- The rest of the union (kept in lockstep with vessel-pm HostPermissions): what guests commonly
+         need. A runtime permission the user grants to Vessel is granted to every guest (shared UID,
+         docs/04 §1). Not declared, and named to the user when a guest asks: SMS, call log, placing
+         calls, background location, all-files access, overlays, installing apps (HostPermissions.WITHHELD). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_SYNC_STATS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" />
+    <uses-permission android:name="android.permission.GET_ACCOUNTS" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <!-- Galleries request it with the media permissions; undeclared, Android denies it at once and such apps re-ask in a loop. -->
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- Apps on Android 12L and lower ask for it as their storage permission (Fossify Gallery); undeclared,
+         Android denies it at once. Under scoped storage it grants nothing beyond READ_EXTERNAL_STORAGE. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+
+    <application>
+        <activity android:name=".app.PendingActivity" android:exported="false" android:excludeFromRecents="true" />
+        <receiver android:name=".app.PendingReceiver" android:exported="false" />
+        <service android:name=".app.PendingService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Deliver a user-triggered guest foreground service action" />
+        </service>
+
+
+        <!-- Opaque stubs. Each slot has its own task affinity: with the host's default one, a guest's
+             NEW_TASK launch was brought into Vessel's own library task instead of the guest's
+             (AnkiDroid's IntentHandler forwarding to DeckPicker left nothing on screen). -->
+        <activity android:name=".activity.stub.StubActivity$P0" android:process=":p0" android:taskAffinity="${applicationId}.guest.p0" android:exported="false" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubActivity$P1" android:process=":p1" android:taskAffinity="${applicationId}.guest.p1" android:exported="false" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubActivity$P2" android:process=":p2" android:taskAffinity="${applicationId}.guest.p2" android:exported="false" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubActivity$P3" android:process=":p3" android:taskAffinity="${applicationId}.guest.p3" android:exported="false" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubActivity$P4" android:process=":p4" android:taskAffinity="${applicationId}.guest.p4" android:exported="false" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubActivity$P5" android:process=":p5" android:taskAffinity="${applicationId}.guest.p5" android:exported="false" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubActivity$P6" android:process=":p6" android:taskAffinity="${applicationId}.guest.p6" android:exported="false" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubActivity$P7" android:process=":p7" android:taskAffinity="${applicationId}.guest.p7" android:exported="false" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+
+        <!-- Translucent/dialog stubs -->
+        <activity android:name=".activity.stub.StubDialogActivity$P0" android:process=":p0" android:taskAffinity="${applicationId}.guest.p0" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubDialogActivity$P1" android:process=":p1" android:taskAffinity="${applicationId}.guest.p1" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubDialogActivity$P2" android:process=":p2" android:taskAffinity="${applicationId}.guest.p2" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubDialogActivity$P3" android:process=":p3" android:taskAffinity="${applicationId}.guest.p3" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubDialogActivity$P4" android:process=":p4" android:taskAffinity="${applicationId}.guest.p4" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubDialogActivity$P5" android:process=":p5" android:taskAffinity="${applicationId}.guest.p5" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubDialogActivity$P6" android:process=":p6" android:taskAffinity="${applicationId}.guest.p6" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+        <activity android:name=".activity.stub.StubDialogActivity$P7" android:process=":p7" android:taskAffinity="${applicationId}.guest.p7" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density" />
+
+        <!-- Stub services, a pool of 4 per :pN process (docs/02 §5; StubServicePolicy), so several guest
+             Services run at once in one guest process. foregroundServiceType declares the FGS types the
+             engine offers guests (union, FgsTypePolicy.HOST_OFFERED_TYPES); a guest's requested type must be a
+             subset, since its Service runs as this stub (docs/02 §5). -->
+        <service android:name=".service.stub.StubService$P0S0" android:process=":p0" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P0S1" android:process=":p0" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P0S2" android:process=":p0" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P0S3" android:process=":p0" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P1S0" android:process=":p1" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P1S1" android:process=":p1" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P1S2" android:process=":p1" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P1S3" android:process=":p1" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P2S0" android:process=":p2" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P2S1" android:process=":p2" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P2S2" android:process=":p2" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P2S3" android:process=":p2" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P3S0" android:process=":p3" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P3S1" android:process=":p3" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P3S2" android:process=":p3" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P3S3" android:process=":p3" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P4S0" android:process=":p4" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P4S1" android:process=":p4" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P4S2" android:process=":p4" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P4S3" android:process=":p4" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P5S0" android:process=":p5" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P5S1" android:process=":p5" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P5S2" android:process=":p5" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P5S3" android:process=":p5" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P6S0" android:process=":p6" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P6S1" android:process=":p6" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P6S2" android:process=":p6" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P6S3" android:process=":p6" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P7S0" android:process=":p7" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P7S1" android:process=":p7" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P7S2" android:process=":p7" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+        <service android:name=".service.stub.StubService$P7S3" android:process=":p7" android:exported="false" android:foregroundServiceType="dataSync|mediaPlayback|microphone|location|connectedDevice|shortService|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs the foreground work of an app the user runs inside Vessel" />
+        </service>
+
+        <!-- The cached-app-freezer anchor (docs/01 §8, docs/03 §6, P2.3): a user-visible FGS in :core
+             that binds an AnchorTarget in each :pN slot holding guest background work. -->
+        <service
+            android:name=".service.anchor.FgsAnchorService"
+            android:process=":core"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps app processes that run inside Vessel alive while they do background work" />
+        </service>
+        <service android:name=".service.anchor.FgsAnchorService$AnchorTarget$P0" android:process=":p0" android:exported="false" />
+        <service android:name=".service.anchor.FgsAnchorService$AnchorTarget$P1" android:process=":p1" android:exported="false" />
+        <service android:name=".service.anchor.FgsAnchorService$AnchorTarget$P2" android:process=":p2" android:exported="false" />
+        <service android:name=".service.anchor.FgsAnchorService$AnchorTarget$P3" android:process=":p3" android:exported="false" />
+        <service android:name=".service.anchor.FgsAnchorService$AnchorTarget$P4" android:process=":p4" android:exported="false" />
+        <service android:name=".service.anchor.FgsAnchorService$AnchorTarget$P5" android:process=":p5" android:exported="false" />
+        <service android:name=".service.anchor.FgsAnchorService$AnchorTarget$P6" android:process=":p6" android:exported="false" />
+        <service android:name=".service.anchor.FgsAnchorService$AnchorTarget$P7" android:process=":p7" android:exported="false" />
+
+        <!-- Stub receivers, one per :pN (docs/02 §5): every broadcast for a guest receiver is sent here
+             explicitly (GuestBroadcast), which also starts the slot's process for a guest not running. -->
+        <receiver android:name=".receiver.stub.StubReceiver$P0" android:process=":p0" android:exported="false" />
+        <receiver android:name=".receiver.stub.StubReceiver$P1" android:process=":p1" android:exported="false" />
+        <receiver android:name=".receiver.stub.StubReceiver$P2" android:process=":p2" android:exported="false" />
+        <receiver android:name=".receiver.stub.StubReceiver$P3" android:process=":p3" android:exported="false" />
+        <receiver android:name=".receiver.stub.StubReceiver$P4" android:process=":p4" android:exported="false" />
+        <receiver android:name=".receiver.stub.StubReceiver$P5" android:process=":p5" android:exported="false" />
+        <receiver android:name=".receiver.stub.StubReceiver$P6" android:process=":p6" android:exported="false" />
+        <receiver android:name=".receiver.stub.StubReceiver$P7" android:process=":p7" android:exported="false" />
+
+        <!-- The single stub JobService all guest jobs are multiplexed onto (docs/02 §5). -->
+        <service
+            android:name=".job.stub.StubJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+    </application>
+
+</manifest>
